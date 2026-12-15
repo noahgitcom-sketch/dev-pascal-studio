@@ -186,7 +186,8 @@ end;
 
 procedure TMainForm.BuildMenus;
 var
-  MainMenuBar, FileMenu, BuildMenu, ToolsMenu, HelpMenu: TMenuItem;
+  MainMenuBar: TMainMenu;
+  FileMenu, BuildMenu, ToolsMenu, HelpMenu: TMenuItem;
 begin
   MainMenuBar := TMainMenu.Create(Self);
   Menu := MainMenuBar;
