@@ -1,36 +1,68 @@
-# Debian and ChromeOS Linux setup
+# Debian and ChromeOS Linux installation and development
 
-DEV PASCAL Studio targets native Linux desktop environments. On Chromebooks, it runs inside the Linux development environment (Crostini), not as a native ChromeOS ARC application.
+DEV PASCAL Studio is a native Linux desktop application. On Chromebooks, it runs inside the ChromeOS Linux development environment (Crostini), not as an Android APK or native ChromeOS ARC application.
 
-## Install development prerequisites
+## 1. Install development prerequisites
+
+From the repository root, run:
 
 ```bash
-sudo apt update
-sudo apt install fpc lazarus lcl-utils
+make install-deps
 ```
 
-If the GTK2 widgetset is not available in the installation, install the matching Lazarus LCL GTK2 package provided by your distribution.
+The helper uses Debian/Ubuntu packages to install:
+- Free Pascal compiler.
+- Lazarus IDE/LCL.
+- Lazarus command-line build tools.
+- GTK2 LCL widgetset backend.
 
-## Build
+The GTK2 backend is an explicit dependency for the current `--ws=gtk2` build target.
 
-From the repository root:
+## 2. Build and launch
+
+```bash
+make build
+make run
+```
+
+Or build directly:
 
 ```bash
 lazbuild --ws=gtk2 app/devpascalstudio.lpi
-```
-
-Or open `app/devpascalstudio.lpi` in the Lazarus IDE and press Build.
-
-## Run
-
-After a successful build:
-
-```bash
 ./app/devpascalstudio
 ```
 
-## Notes
+## 3. Create and install a local Debian package
 
-- Linux package names can differ by Debian release.
-- The IDE currently expects the FPC executable to be available as `fpc`; change it in Tools → Compiler Settings if necessary.
-- The initial shell is a development build. It has not yet been certified against every Chromebook, CPU architecture, or Linux distribution.
+```bash
+make package-deb
+```
+
+This creates an architecture-specific package inside `dist/`. Install it with apt, replacing the filename with the exact one generated on your machine:
+
+```bash
+sudo apt install ./dist/dev-pascal-studio_0.1.0_amd64.deb
+```
+
+To remove the package:
+
+```bash
+sudo apt remove dev-pascal-studio
+```
+
+## 4. Run the installed application
+
+After installation, launch **DEV PASCAL Studio** from the Linux apps launcher, or run:
+
+```bash
+dev-pascal-studio
+```
+
+## Notes and limitations
+
+- Debian package names and available widgetsets can vary by Debian release.
+- Debian 13 (trixie) provides the GTK2 LCL backend through the `lcl-gtk2` package.
+- The initial package depends on the GTK2 runtime and is intended for Debian-family systems.
+- The first version is an early development build. It has not yet been certified on every Chromebook, CPU architecture, or Linux distribution.
+- For Chromebook shared folders, first enable Linux access to the required folder in ChromeOS Files.
+- If the app fails to launch, run `dev-pascal-studio` from the Linux Terminal and retain the error output for troubleshooting.
