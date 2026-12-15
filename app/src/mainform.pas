@@ -31,6 +31,7 @@ type
     procedure OpenWorkspace(Sender: TObject);
     procedure RefreshWorkspace(Sender: TObject);
     procedure ExitApp(Sender: TObject);
+    procedure HandleCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure RefreshExplorer;
     procedure ExplorerDblClick(Sender: TObject);
     procedure EditorChanged(Sender: TObject);
@@ -40,6 +41,7 @@ type
     procedure ShowAbout(Sender: TObject);
     procedure AppendOutput(const S: string);
     function SaveCurrentFile: Boolean;
+    function ConfirmDiscardChanges: Boolean;
     function ExecuteCommand(const Executable: string; Args: TStrings;
       out OutputText: string; out ExitCode: Integer): Boolean;
     function CurrentOutputPath: string;
@@ -63,6 +65,7 @@ begin
   Position := poScreenCenter;
   BuildInterface;
   BuildMenus;
+  OnCloseQuery := @HandleCloseQuery;
   RefreshExplorer;
   UpdateCaption;
 end;
@@ -274,8 +277,7 @@ end;
 
 procedure TMainForm.NewFile(Sender: TObject);
 begin
-  if FDirty and (MessageDlg('Discard unsaved changes?', mtConfirmation,
-    [mbYes, mbNo], 0) <> mrYes) then
+  if not ConfirmDiscardChanges then
     Exit;
   FEditor.Clear;
   FCurrentFile := '';
@@ -294,6 +296,8 @@ begin
     D.InitialDir := FWorkspace;
     if D.Execute then
     begin
+      if not ConfirmDiscardChanges then
+        Exit;
       FEditor.Lines.LoadFromFile(D.FileName);
       FCurrentFile := D.FileName;
       FWorkspace := ExtractFileDir(D.FileName);
@@ -325,6 +329,20 @@ begin
     on E: Exception do
       MessageDlg('Could not save file: ' + E.Message, mtError, [mbOK], 0);
   end;
+end;
+
+function TMainForm.ConfirmDiscardChanges: Boolean;
+begin
+  Result := True;
+  if not FDirty then
+    Exit;
+  Result := MessageDlg('There are unsaved changes. Discard them?',
+    mtConfirmation, [mbYes, mbNo], 0) = mrYes;
+end;
+
+procedure TMainForm.HandleCloseQuery(Sender: TObject; var CanClose: Boolean);
+begin
+  CanClose := ConfirmDiscardChanges;
 end;
 
 procedure TMainForm.SaveFile(Sender: TObject);
@@ -373,6 +391,8 @@ begin
     D.InitialDir := FWorkspace;
     if D.Execute then
     begin
+      if not ConfirmDiscardChanges then
+        Exit;
       FWorkspace := D.FileName;
       RefreshExplorer;
       FStatus.SimpleText := 'Workspace: ' + FWorkspace;
@@ -424,6 +444,8 @@ begin
   Candidate := IncludeTrailingPathDelimiter(FWorkspace) + Node.Text;
   if FileExists(Candidate) then
   begin
+    if not ConfirmDiscardChanges then
+      Exit;
     FEditor.Lines.LoadFromFile(Candidate);
     FCurrentFile := Candidate;
     FDirty := False;
@@ -453,6 +475,8 @@ begin
   try
     P.Executable := Executable;
     P.Parameters.Assign(Args);
+    if FCurrentFile <> '' then
+      P.CurrentDirectory := ExtractFileDir(FCurrentFile);
     P.Options := [poUsePipes, poStderrToOutPut];
     try
       P.Execute;
