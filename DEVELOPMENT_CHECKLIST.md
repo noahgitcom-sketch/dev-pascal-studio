@@ -18,7 +18,7 @@ This is the source of truth for delivery progress. Status changes only when the 
 ## V1 Phase 1 — Native IDE foundation
 - [~] Native Lazarus LCL application shell (source committed; clean build/runtime verification pending).
 - [~] Main IDE window with menu, workspace explorer, editor, output, and status areas.
-- [~] Basic source editing using standard LCL memo control (no line-number gutter or syntax highlighting yet).
+- [~] SynEdit-based Pascal source editor, syntax highlighting, and line-number gutter (source committed; clean build/runtime verification pending).
 - [~] Open, save, save-as, and common unsaved-change prompts.
 - [~] Workspace folder selection and root-level file listing (recursive folder tree not implemented).
 - [~] Configurable FPC executable path (compiler discovery and startup validation still pending).
@@ -36,9 +36,10 @@ This is the source of truth for delivery progress. Status changes only when the 
 - [ ] First Chromebook Crostini build and runtime smoke test verified.
 
 ## V1 Phase 2 — Editor intelligence
-- [ ] SynEdit integration verified against supported Lazarus packages.
-- [ ] Pascal syntax highlighting and code folding.
-- [ ] Line-number gutter and current-line highlighting.
+- [~] SynEdit integration and Lazarus package dependency committed (clean build verification pending).
+- [~] Free Pascal syntax highlighter wired into editor (runtime verification pending).
+- [~] Line-number gutter enabled (runtime verification pending).
+- [ ] Code folding and current-line highlighting.
 - [ ] Code completion and parameter hints.
 - [ ] Go to declaration/definition and symbol outline.
 - [ ] Diagnostics, quick fixes, and formatting.
