@@ -11,6 +11,6 @@ begin
   RequireDerivedFormResource := False;
   Application.Initialize;
   Application.Title := 'DEV PASCAL Studio';
-  Application.CreateForm(TMainForm, MainForm);
+  Application.CreateForm(TMainForm, MainWindow);
   Application.Run;
 end.
