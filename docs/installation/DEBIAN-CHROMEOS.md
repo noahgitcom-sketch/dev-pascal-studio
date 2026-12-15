@@ -41,7 +41,7 @@ make package-deb
 This creates an architecture-specific package inside `dist/`. Install it with apt, replacing the filename with the exact one generated on your machine:
 
 ```bash
-sudo apt install ./dist/dev-pascal-studio_0.1.0_amd64.deb
+sudo apt install ./dist/dev-pascal-studio_0.1.0_$(dpkg --print-architecture).deb
 ```
 
 To remove the package:
