@@ -1,0 +1,43 @@
+# Free Pascal / Lazarus build outputs
+*.o
+*.ppu
+*.compiled
+*.or
+*.rst
+*.rsj
+*.bak
+*.lps
+*.dbg
+*.dSYM/
+lib/
+backup/
+units/
+*.exe
+*.dll
+*.so
+*.a
+*.dylib
+
+# Lazarus generated state
+*.lpi.local
+*.lpr~
+*.pas~
+*.lfm~
+*.lrs
+*.res
+*.manifest
+*.or
+*.compiled
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+
+# Local build output
+build/
+dist/
+output/
