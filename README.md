@@ -8,7 +8,7 @@ DEV PASCAL Studio is a native Pascal development environment for Linux desktops 
 
 The first application shell includes:
 - Native Lazarus LCL desktop window.
-- Basic Pascal source editor (standard LCL memo control at this stage).
+- SynEdit-based Pascal source editor with syntax highlighting and line numbers.
 - File open, save, save-as, and unsaved-change prompts for common transitions.
 - Workspace folder selection and root-level file explorer.
 - Configurable Free Pascal compiler executable.
@@ -16,7 +16,7 @@ The first application shell includes:
 - Run the last successfully compiled program.
 - Sample Pascal program and manual smoke-test plan.
 
-**Current limitations:** SynEdit, syntax highlighting, line-number gutter, completion, multiple editor tabs, a recursive project tree, persistent settings, background builds, and integrated debugging are not yet implemented. See [DEVELOPMENT_CHECKLIST.md](DEVELOPMENT_CHECKLIST.md).
+**Current limitations:** SynEdit is integrated in source, but a clean Lazarus build is still pending. Code completion, multiple editor tabs, a recursive project tree, persistent settings, background builds, and integrated debugging are not yet implemented. See [DEVELOPMENT_CHECKLIST.md](DEVELOPMENT_CHECKLIST.md).
 
 ## Technology
 
