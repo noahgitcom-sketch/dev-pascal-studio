@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  repository-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate required project files
+        run: |
+          test -f README.md
+          test -f DEVELOPMENT_CHECKLIST.md
+          test -f ROADMAP.md
+          test -f VERSION
+          test -f app/devpascalstudio.lpi
+          test -f app/src/app.lpr
+          test -f app/src/mainform.pas
+      - name: Check Pascal source for conflict markers
+        run: |
+          if grep -R -n -E '^(<<<<<<<|=======|>>>>>>>)' app/src; then
+            echo "Merge conflict markers detected."
+            exit 1
+          fi
+      - name: Report compiler availability
+        run: |
+          if command -v fpc >/dev/null 2>&1; then
+            fpc -iV
+          else
+            echo "FPC is not installed in this repository-validation job; native compile is covered by the dedicated build workflow."
+          fi
