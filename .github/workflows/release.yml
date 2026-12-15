@@ -1,0 +1,43 @@
+name: Publish DEV PASCAL Studio release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  linux-debian:
+    name: Build and publish Linux Debian package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fp-compiler lazarus lcl-utils lcl-gtk2 dpkg-dev
+
+      - name: Build application
+        run: bash scripts/build-linux.sh
+
+      - name: Package Debian installer
+        run: bash scripts/package-deb.sh
+
+      - name: Create package checksums
+        run: |
+          cd dist
+          sha256sum *.deb > SHA256SUMS
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: DEV PASCAL Studio ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/*.deb
+            dist/SHA256SUMS
