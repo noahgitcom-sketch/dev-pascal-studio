@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 if [[ ! -x app/devpascalstudio ]]; then
-  "$ROOT_DIR/scripts/build-linux.sh"
+  bash "$ROOT_DIR/scripts/build-linux.sh"
 fi
 
 exec "$ROOT_DIR/app/devpascalstudio" "$@"
