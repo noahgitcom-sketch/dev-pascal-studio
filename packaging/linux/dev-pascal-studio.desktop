@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=DEV PASCAL Studio
+Comment=Native Pascal development environment
+Exec=dev-pascal-studio %F
+Icon=dev-pascal-studio
+Terminal=false
+Categories=Development;IDE;
+StartupNotify=true
+MimeType=text/x-pascal;
