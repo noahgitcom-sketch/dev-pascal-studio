@@ -23,8 +23,9 @@
         <IsPartOfProject Value="True"/>
       </Unit1>
     </Units>
-    <RequiredPackages Count="1">
+    <RequiredPackages Count="2">
       <Item1 PackageName="LCL"/>
+      <Item2 PackageName="SynEdit"/>
     </RequiredPackages>
   </ProjectOptions>
   <CompilerOptions>
