@@ -1,0 +1,11 @@
+Package: dev-pascal-studio
+Version: 0.1.0
+Section: devel
+Priority: optional
+Architecture: amd64
+Depends: libc6, libgtk2.0-0
+Maintainer: DEV PASCAL Studio Maintainers
+Description: Native Pascal development environment
+ DEV PASCAL Studio is a native Pascal IDE for Linux desktops and
+ ChromeOS Linux development environments. It provides source editing,
+ Free Pascal compiler integration, and project workspace tools.
