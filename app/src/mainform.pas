@@ -6,53 +6,47 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ComCtrls, StdCtrls,
-  ExtCtrls, Menus, Process, Buttons, SynEdit, SynHighlighterPas;
+  ExtCtrls, Menus, Process;
 
 type
   TMainForm = class(TForm)
   private
-    FEditor: TSynEdit;
-    FPascalHighlighter: TSynFreePascalSyn;
+    FEditor: TMemo;
     FOutput: TMemo;
-    FExplorer: TTreeView;
     FStatus: TStatusBar;
     FCurrentFile: string;
-    FWorkspace: string;
     FCompilerPath: string;
     FLastExecutable: string;
     FDirty: Boolean;
     procedure BuildInterface;
     procedure BuildMenus;
-    procedure AddMenuItem(Parent: TMenuItem; const Caption: string;
-      Handler: TNotifyEvent);
+    procedure AddMenuItem(AParent: TMenuItem; const ACaption: string;
+      AHandler: TNotifyEvent);
     procedure NewFile(Sender: TObject);
     procedure OpenFile(Sender: TObject);
     procedure SaveFile(Sender: TObject);
     procedure SaveFileAs(Sender: TObject);
-    procedure OpenWorkspace(Sender: TObject);
-    procedure RefreshWorkspace(Sender: TObject);
     procedure ExitApp(Sender: TObject);
     procedure HandleCloseQuery(Sender: TObject; var CanClose: Boolean);
-    procedure RefreshExplorer;
-    procedure ExplorerDblClick(Sender: TObject);
     procedure EditorChanged(Sender: TObject);
     procedure CompileCurrent(Sender: TObject);
     procedure RunLastBuild(Sender: TObject);
     procedure CompilerSettings(Sender: TObject);
     procedure ShowAbout(Sender: TObject);
     procedure AppendOutput(const S: string);
+    procedure UpdateCaption;
     function SaveCurrentFile: Boolean;
     function ConfirmDiscardChanges: Boolean;
     function ExecuteCommand(const Executable: string; Args: TStrings;
-      out OutputText: string; out ExitCode: Integer): Boolean;
+      const WorkingDirectory: string; out OutputText: string;
+      out ExitCode: Integer): Boolean;
     function CurrentOutputPath: string;
-    procedure UpdateCaption;
   public
     constructor Create(AOwner: TComponent); override;
   end;
 
 var
-  MainForm: TMainForm;
+  MainWindow: TMainForm;
 
 implementation
 
@@ -60,118 +54,88 @@ constructor TMainForm.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
   FCompilerPath := 'fpc';
-  FWorkspace := GetCurrentDir;
-  Width := 1180;
+  FCurrentFile := '';
+  FLastExecutable := '';
+  FDirty := False;
+  Width := 1100;
   Height := 760;
   Position := poScreenCenter;
   BuildInterface;
   BuildMenus;
   OnCloseQuery := @HandleCloseQuery;
-  RefreshExplorer;
   UpdateCaption;
 end;
 
 procedure TMainForm.BuildInterface;
 var
-  LeftPanel, CenterPanel, EditorPanel, OutputPanel, Toolbar: TPanel;
-  Btn: TButton;
+  Toolbar, EditorPanel, OutputPanel: TPanel;
+  Header: TLabel;
+  Button: TButton;
 begin
+  Caption := 'DEV PASCAL Studio';
   Color := clBtnFace;
 
   Toolbar := TPanel.Create(Self);
   Toolbar.Parent := Self;
   Toolbar.Align := alTop;
-  Toolbar.Height := 42;
+  Toolbar.Height := 48;
   Toolbar.BevelOuter := bvNone;
+  Toolbar.Caption := '';
 
-  Btn := TButton.Create(Self);
-  Btn.Parent := Toolbar;
-  Btn.SetBounds(8, 7, 82, 28);
-  Btn.Caption := 'New';
-  Btn.OnClick := @NewFile;
+  Button := TButton.Create(Self);
+  Button.Parent := Toolbar;
+  Button.SetBounds(8, 8, 76, 30);
+  Button.Caption := 'New';
+  Button.OnClick := @NewFile;
 
-  Btn := TButton.Create(Self);
-  Btn.Parent := Toolbar;
-  Btn.SetBounds(96, 7, 82, 28);
-  Btn.Caption := 'Open';
-  Btn.OnClick := @OpenFile;
+  Button := TButton.Create(Self);
+  Button.Parent := Toolbar;
+  Button.SetBounds(90, 8, 76, 30);
+  Button.Caption := 'Open';
+  Button.OnClick := @OpenFile;
 
-  Btn := TButton.Create(Self);
-  Btn.Parent := Toolbar;
-  Btn.SetBounds(184, 7, 82, 28);
-  Btn.Caption := 'Save';
-  Btn.OnClick := @SaveFile;
+  Button := TButton.Create(Self);
+  Button.Parent := Toolbar;
+  Button.SetBounds(172, 8, 76, 30);
+  Button.Caption := 'Save';
+  Button.OnClick := @SaveFile;
 
-  Btn := TButton.Create(Self);
-  Btn.Parent := Toolbar;
-  Btn.SetBounds(278, 7, 100, 28);
-  Btn.Caption := 'Compile';
-  Btn.OnClick := @CompileCurrent;
+  Button := TButton.Create(Self);
+  Button.Parent := Toolbar;
+  Button.SetBounds(260, 8, 100, 30);
+  Button.Caption := 'Compile';
+  Button.OnClick := @CompileCurrent;
 
-  Btn := TButton.Create(Self);
-  Btn.Parent := Toolbar;
-  Btn.SetBounds(384, 7, 82, 28);
-  Btn.Caption := 'Run';
-  Btn.OnClick := @RunLastBuild;
-
-  LeftPanel := TPanel.Create(Self);
-  LeftPanel.Parent := Self;
-  LeftPanel.Align := alLeft;
-  LeftPanel.Width := 245;
-  LeftPanel.Caption := '';
-  LeftPanel.BevelOuter := bvLowered;
-
-  with TLabel.Create(Self) do
-  begin
-    Parent := LeftPanel;
-    Align := alTop;
-    Height := 28;
-    Caption := '  PROJECT EXPLORER';
-    Layout := tlCenter;
-    Font.Style := [fsBold];
-  end;
-
-  FExplorer := TTreeView.Create(Self);
-  FExplorer.Parent := LeftPanel;
-  FExplorer.Align := alClient;
-  FExplorer.ReadOnly := True;
-  FExplorer.OnDblClick := @ExplorerDblClick;
-  FExplorer.BorderSpacing.Around := 4;
-
-  CenterPanel := TPanel.Create(Self);
-  CenterPanel.Parent := Self;
-  CenterPanel.Align := alClient;
-  CenterPanel.BevelOuter := bvNone;
-  CenterPanel.Caption := '';
+  Button := TButton.Create(Self);
+  Button.Parent := Toolbar;
+  Button.SetBounds(368, 8, 76, 30);
+  Button.Caption := 'Run';
+  Button.OnClick := @RunLastBuild;
 
   EditorPanel := TPanel.Create(Self);
-  EditorPanel.Parent := CenterPanel;
+  EditorPanel.Parent := Self;
   EditorPanel.Align := alClient;
-  EditorPanel.Caption := '';
   EditorPanel.BevelOuter := bvNone;
+  EditorPanel.Caption := '';
 
-  with TLabel.Create(Self) do
-  begin
-    Parent := EditorPanel;
-    Align := alTop;
-    Height := 26;
-    Caption := '  SOURCE EDITOR';
-    Layout := tlCenter;
-    Font.Style := [fsBold];
-  end;
+  Header := TLabel.Create(Self);
+  Header.Parent := EditorPanel;
+  Header.Align := alTop;
+  Header.Height := 28;
+  Header.Layout := tlCenter;
+  Header.Caption := '  PASCAL SOURCE';
+  Header.Font.Style := [fsBold];
 
-  FPascalHighlighter := TSynFreePascalSyn.Create(Self);
-
-  FEditor := TSynEdit.Create(Self);
+  FEditor := TMemo.Create(Self);
   FEditor.Parent := EditorPanel;
   FEditor.Align := alClient;
   FEditor.ScrollBars := ssBoth;
   FEditor.WordWrap := False;
-  FEditor.Font.Name := 'DejaVu Sans Mono';
+  FEditor.WantTabs := True;
+  FEditor.Font.Name := 'Monospace';
   FEditor.Font.Size := 11;
-  FEditor.Gutter.ShowLineNumbers := True;
-  FEditor.Highlighter := FPascalHighlighter;
-  FEditor.Lines.Text := 'program HelloPascal;' + LineEnding +
+  FEditor.Lines.Text :=
+    'program HelloPascal;' + LineEnding +
     '' + LineEnding +
     'begin' + LineEnding +
     '  WriteLn(''Hello from DEV PASCAL Studio!'');' + LineEnding +
@@ -179,21 +143,19 @@ begin
   FEditor.OnChange := @EditorChanged;
 
   OutputPanel := TPanel.Create(Self);
-  OutputPanel.Parent := CenterPanel;
+  OutputPanel.Parent := Self;
   OutputPanel.Align := alBottom;
   OutputPanel.Height := 190;
-  OutputPanel.Caption := '';
   OutputPanel.BevelOuter := bvLowered;
+  OutputPanel.Caption := '';
 
-  with TLabel.Create(Self) do
-  begin
-    Parent := OutputPanel;
-    Align := alTop;
-    Height := 25;
-    Caption := '  BUILD / RUN OUTPUT';
-    Layout := tlCenter;
-    Font.Style := [fsBold];
-  end;
+  Header := TLabel.Create(Self);
+  Header.Parent := OutputPanel;
+  Header.Align := alTop;
+  Header.Height := 26;
+  Header.Layout := tlCenter;
+  Header.Caption := '  BUILD / RUN OUTPUT';
+  Header.Font.Style := [fsBold];
 
   FOutput := TMemo.Create(Self);
   FOutput.Parent := OutputPanel;
@@ -207,24 +169,24 @@ begin
   FStatus := TStatusBar.Create(Self);
   FStatus.Parent := Self;
   FStatus.SimplePanel := True;
-  FStatus.SimpleText := 'Ready | Free Pascal compiler: checking on first build';
+  FStatus.SimpleText := 'Ready | Free Pascal compiler: fpc';
 end;
 
-procedure TMainForm.AddMenuItem(Parent: TMenuItem; const Caption: string;
-  Handler: TNotifyEvent);
+procedure TMainForm.AddMenuItem(AParent: TMenuItem; const ACaption: string;
+  AHandler: TNotifyEvent);
 var
   Item: TMenuItem;
 begin
   Item := TMenuItem.Create(Self);
-  Item.Caption := Caption;
-  if Assigned(Handler) then
-    Item.OnClick := Handler;
-  Parent.Add(Item);
+  Item.Caption := ACaption;
+  if Assigned(AHandler) then
+    Item.OnClick := AHandler;
+  AParent.Add(Item);
 end;
 
 procedure TMainForm.BuildMenus;
 var
-  MainMenuBar, FileMenu, ProjectMenu, BuildMenu, ToolsMenu, HelpMenu: TMenuItem;
+  MainMenuBar, FileMenu, BuildMenu, ToolsMenu, HelpMenu: TMenuItem;
 begin
   MainMenuBar := TMainMenu.Create(Self);
   Menu := MainMenuBar;
@@ -236,18 +198,12 @@ begin
   AddMenuItem(FileMenu, '&Open...', @OpenFile);
   AddMenuItem(FileMenu, '&Save', @SaveFile);
   AddMenuItem(FileMenu, 'Save &As...', @SaveFileAs);
-  AddMenuItem(FileMenu, 'Open &Workspace...', @OpenWorkspace);
   AddMenuItem(FileMenu, 'E&xit', @ExitApp);
-
-  ProjectMenu := TMenuItem.Create(Self);
-  ProjectMenu.Caption := '&Project';
-  MainMenuBar.Items.Add(ProjectMenu);
-  AddMenuItem(ProjectMenu, 'Refresh Explorer', @RefreshWorkspace);
 
   BuildMenu := TMenuItem.Create(Self);
   BuildMenu.Caption := '&Build';
   MainMenuBar.Items.Add(BuildMenu);
-  AddMenuItem(BuildMenu, '&Compile Current File', @CompileCurrent);
+  AddMenuItem(BuildMenu, '&Compile', @CompileCurrent);
   AddMenuItem(BuildMenu, '&Run Last Build', @RunLastBuild);
 
   ToolsMenu := TMenuItem.Create(Self);
@@ -286,6 +242,7 @@ begin
     Exit;
   FEditor.Clear;
   FCurrentFile := '';
+  FLastExecutable := '';
   FDirty := False;
   UpdateCaption;
   FStatus.SimpleText := 'New source file';
@@ -298,18 +255,21 @@ begin
   D := TOpenDialog.Create(Self);
   try
     D.Filter := 'Pascal source (*.pas;*.pp;*.p)|*.pas;*.pp;*.p|All files|*.*';
-    D.InitialDir := FWorkspace;
     if D.Execute then
     begin
       if not ConfirmDiscardChanges then
         Exit;
-      FEditor.Lines.LoadFromFile(D.FileName);
-      FCurrentFile := D.FileName;
-      FWorkspace := ExtractFileDir(D.FileName);
-      FDirty := False;
-      RefreshExplorer;
-      UpdateCaption;
-      FStatus.SimpleText := 'Opened ' + FCurrentFile;
+      try
+        FEditor.Lines.LoadFromFile(D.FileName);
+        FCurrentFile := ExpandFileName(D.FileName);
+        FLastExecutable := '';
+        FDirty := False;
+        UpdateCaption;
+        FStatus.SimpleText := 'Opened ' + FCurrentFile;
+      except
+        on E: Exception do
+          MessageDlg('Could not open file: ' + E.Message, mtError, [mbOK], 0);
+      end;
     end;
   finally
     D.Free;
@@ -324,6 +284,7 @@ begin
     SaveFileAs(nil);
     Exit(FCurrentFile <> '');
   end;
+
   try
     FEditor.Lines.SaveToFile(FCurrentFile);
     FDirty := False;
@@ -345,11 +306,6 @@ begin
     mtConfirmation, [mbYes, mbNo], 0) = mrYes;
 end;
 
-procedure TMainForm.HandleCloseQuery(Sender: TObject; var CanClose: Boolean);
-begin
-  CanClose := ConfirmDiscardChanges;
-end;
-
 procedure TMainForm.SaveFile(Sender: TObject);
 begin
   SaveCurrentFile;
@@ -363,22 +319,19 @@ begin
   try
     D.Filter := 'Pascal source (*.pas)|*.pas|Pascal include (*.pp)|*.pp|All files|*.*';
     D.DefaultExt := 'pas';
-    D.InitialDir := FWorkspace;
+    if FCurrentFile <> '' then
+      D.FileName := FCurrentFile
+    else
+      D.FileName := 'program.pas';
+
     if D.Execute then
     begin
-      FCurrentFile := D.FileName;
+      FCurrentFile := ExpandFileName(D.FileName);
       SaveCurrentFile;
-      FWorkspace := ExtractFileDir(FCurrentFile);
-      RefreshExplorer;
     end;
   finally
     D.Free;
   end;
-end;
-
-procedure TMainForm.RefreshWorkspace(Sender: TObject);
-begin
-  RefreshExplorer;
 end;
 
 procedure TMainForm.ExitApp(Sender: TObject);
@@ -386,77 +339,9 @@ begin
   Close;
 end;
 
-procedure TMainForm.OpenWorkspace(Sender: TObject);
-var
-  D: TSelectDirectoryDialog;
+procedure TMainForm.HandleCloseQuery(Sender: TObject; var CanClose: Boolean);
 begin
-  D := TSelectDirectoryDialog.Create(Self);
-  try
-    D.Title := 'Choose a Pascal project/workspace folder';
-    D.InitialDir := FWorkspace;
-    if D.Execute then
-    begin
-      if not ConfirmDiscardChanges then
-        Exit;
-      FWorkspace := D.FileName;
-      RefreshExplorer;
-      FStatus.SimpleText := 'Workspace: ' + FWorkspace;
-    end;
-  finally
-    D.Free;
-  end;
-end;
-
-procedure TMainForm.RefreshExplorer;
-var
-  Root, Node: TTreeNode;
-  SR: TSearchRec;
-begin
-  FExplorer.Items.BeginUpdate;
-  try
-    FExplorer.Items.Clear;
-    Root := FExplorer.Items.Add(nil, ExtractFileName(FWorkspace));
-    Root.Data := nil;
-    if FindFirst(IncludeTrailingPathDelimiter(FWorkspace) + '*',
-      faAnyFile, SR) = 0 then
-    begin
-      repeat
-        if (SR.Name <> '.') and (SR.Name <> '..') then
-        begin
-          if (SR.Attr and faDirectory) = 0 then
-          begin
-            Node := FExplorer.Items.AddChild(Root, SR.Name);
-            Node.Data := nil;
-          end;
-        end;
-      until FindNext(SR) <> 0;
-      FindClose(SR);
-    end;
-    Root.Expand(False);
-  finally
-    FExplorer.Items.EndUpdate;
-  end;
-end;
-
-procedure TMainForm.ExplorerDblClick(Sender: TObject);
-var
-  Node: TTreeNode;
-  Candidate: string;
-begin
-  Node := FExplorer.Selected;
-  if (Node = nil) or (Node.Parent = nil) then
-    Exit;
-  Candidate := IncludeTrailingPathDelimiter(FWorkspace) + Node.Text;
-  if FileExists(Candidate) then
-  begin
-    if not ConfirmDiscardChanges then
-      Exit;
-    FEditor.Lines.LoadFromFile(Candidate);
-    FCurrentFile := Candidate;
-    FDirty := False;
-    UpdateCaption;
-    FStatus.SimpleText := 'Opened ' + Candidate;
-  end;
+  CanClose := ConfirmDiscardChanges;
 end;
 
 procedure TMainForm.AppendOutput(const S: string);
@@ -466,7 +351,8 @@ begin
 end;
 
 function TMainForm.ExecuteCommand(const Executable: string; Args: TStrings;
-  out OutputText: string; out ExitCode: Integer): Boolean;
+  const WorkingDirectory: string; out OutputText: string;
+  out ExitCode: Integer): Boolean;
 var
   P: TProcess;
   Buffer: array[0..4095] of Byte;
@@ -480,25 +366,12 @@ begin
   try
     P.Executable := Executable;
     P.Parameters.Assign(Args);
-    if FCurrentFile <> '' then
-      P.CurrentDirectory := ExtractFileDir(FCurrentFile);
-    P.Options := [poUsePipes, poStderrToOutPut];
+    if WorkingDirectory <> '' then
+      P.CurrentDirectory := WorkingDirectory;
+    P.Options := [poUsePipes, poWaitOnExit, poStderrToOutPut];
+
     try
       P.Execute;
-      while P.Running do
-      begin
-        while P.Output.NumBytesAvailable > 0 do
-        begin
-          Count := P.Output.Read(Buffer, SizeOf(Buffer));
-          if Count > 0 then
-          begin
-            SetString(Chunk, PAnsiChar(@Buffer[0]), Count);
-            OutputText := OutputText + Chunk;
-          end;
-        end;
-        Application.ProcessMessages;
-        Sleep(10);
-      end;
       while P.Output.NumBytesAvailable > 0 do
       begin
         Count := P.Output.Read(Buffer, SizeOf(Buffer));
@@ -512,7 +385,10 @@ begin
       Result := True;
     except
       on E: Exception do
+      begin
         OutputText := 'Unable to start "' + Executable + '": ' + E.Message;
+        ExitCode := -1;
+      end;
     end;
   finally
     P.Free;
@@ -523,8 +399,7 @@ function TMainForm.CurrentOutputPath: string;
 begin
   if FCurrentFile = '' then
     Exit('');
-  Result := ChangeFileExt(FCurrentFile, '');
-  Result := Result + '.build';
+  Result := ChangeFileExt(FCurrentFile, '.build');
 end;
 
 procedure TMainForm.CompileCurrent(Sender: TObject);
@@ -539,11 +414,11 @@ begin
       mtInformation, [mbOK], 0);
     Exit;
   end;
-  if not FileExists(FCurrentFile) then
+  if FCurrentFile = '' then
     Exit;
 
   OutputFile := CurrentOutputPath;
-  FLastExecutable := OutputFile;
+  FLastExecutable := '';
   FOutput.Clear;
   AppendOutput('Compiler: ' + FCompilerPath);
   AppendOutput('Source: ' + FCurrentFile);
@@ -555,13 +430,15 @@ begin
     Args.Add(FCurrentFile);
     Screen.Cursor := crHourGlass;
     try
-      if ExecuteCommand(FCompilerPath, Args, OutputText, ExitCode) then
+      if ExecuteCommand(FCompilerPath, Args, ExtractFileDir(FCurrentFile),
+        OutputText, ExitCode) then
       begin
         if OutputText <> '' then
           FOutput.Lines.Text := FOutput.Lines.Text + OutputText;
         AppendOutput('----------------------------------------');
         if ExitCode = 0 then
         begin
+          FLastExecutable := OutputFile;
           AppendOutput('BUILD SUCCESSFUL');
           FStatus.SimpleText := 'Build successful';
         end
@@ -569,7 +446,6 @@ begin
         begin
           AppendOutput('BUILD FAILED (exit code ' + IntToStr(ExitCode) + ')');
           FStatus.SimpleText := 'Build failed';
-          FLastExecutable := '';
         end;
       end
       else
@@ -594,12 +470,14 @@ begin
       mtInformation, [mbOK], 0);
     Exit;
   end;
+
   Args := TStringList.Create;
   try
     FOutput.Clear;
     AppendOutput('Running: ' + FLastExecutable);
     AppendOutput('----------------------------------------');
-    if ExecuteCommand(FLastExecutable, Args, OutputText, ExitCode) then
+    if ExecuteCommand(FLastExecutable, Args, ExtractFileDir(FLastExecutable),
+      OutputText, ExitCode) then
     begin
       if OutputText <> '' then
         FOutput.Lines.Text := FOutput.Lines.Text + OutputText;
