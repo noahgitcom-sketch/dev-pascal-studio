@@ -4,42 +4,68 @@
 
 DEV PASCAL Studio is a native Pascal development environment for Linux desktops and ChromeOS Linux (Crostini). It is built with Free Pascal and Lazarus LCL, with a dedicated IDE experience rather than a repackaged browser editor.
 
-## First milestone: native IDE foundation
+## Current milestone: 0.1 — Native IDE foundation
 
-The initial application provides:
-- A native Lazarus LCL desktop window.
-- Source editor with line numbers and basic Pascal-aware editing.
-- File open, save, and save-as operations.
-- A project/file explorer for the current workspace.
-- Compiler detection and configurable FPC executable path.
-- Compile and run actions with captured compiler output.
-- A sample Pascal program.
-- A development checklist that distinguishes implemented, scaffolded, and planned work.
+The first application shell includes:
+- Native Lazarus LCL desktop window.
+- Basic Pascal source editor (standard LCL memo control at this stage).
+- File open, save, save-as, and unsaved-change prompts for common transitions.
+- Workspace folder selection and root-level file explorer.
+- Configurable Free Pascal compiler executable.
+- Compile current source and display compiler output.
+- Run the last successfully compiled program.
+- Sample Pascal program and manual smoke-test plan.
+
+**Current limitations:** SynEdit, syntax highlighting, line-number gutter, completion, multiple editor tabs, a recursive project tree, persistent settings, background builds, and integrated debugging are not yet implemented. See [DEVELOPMENT_CHECKLIST.md](DEVELOPMENT_CHECKLIST.md).
 
 ## Technology
 
 - Free Pascal Compiler (FPC)
 - Lazarus LCL
-- SynEdit where available in the installed Lazarus package set; a standard memo editor fallback keeps the first build independent of optional packages.
+- Standard LCL editor control for the first shell; SynEdit is planned after its package integration is verified.
 - GDB integration planned for the debugger milestone.
 - SQLite planned for local metadata and history.
 
-## Build prerequisites
+## Install build prerequisites
 
-On Debian/Ubuntu and ChromeOS Linux (Crostini):
-
-```bash
-sudo apt update
-sudo apt install fpc lazarus lcl-utils
-```
-
-Open `app/devpascalstudio.lpi` in Lazarus and build/run it. Alternatively, if Lazarus command-line tools are installed:
+On Debian/Ubuntu and ChromeOS Linux (Crostini), from the repository root:
 
 ```bash
-lazbuild app/devpascalstudio.lpi
+make install-deps
 ```
 
-The compiler integration expects `fpc` on PATH by default. Use **Tools → Compiler Settings** to set a custom executable.
+This installs FPC, Lazarus, Lazarus command-line build tools, and the GTK2 LCL backend.
+
+## Build and run from source
+
+```bash
+make build
+make run
+```
+
+The equivalent direct build command is:
+
+```bash
+lazbuild --ws=gtk2 app/devpascalstudio.lpi
+```
+
+The IDE expects `fpc` on PATH by default. Use **Tools → Compiler Settings** to set a custom compiler executable.
+
+## Create a Debian installer
+
+After installing the development prerequisites:
+
+```bash
+make package-deb
+```
+
+The package is written to `dist/`. Install the generated package with:
+
+```bash
+sudo apt install ./dist/dev-pascal-studio_0.1.0_amd64.deb
+```
+
+The filename varies with the current application version and CPU architecture. The package currently targets GTK2-based Linux desktops and is not yet a certified release.
 
 ## Repository map
 
@@ -48,12 +74,13 @@ The compiler integration expects `fpc` on PATH by default. Use **Tools → Compi
 - `docs/` — architecture and development documentation
 - `packaging/` — Linux packaging definitions
 - `tests/` — automated and manual test plans
-- `scripts/` — developer utilities
+- `scripts/` — developer and packaging utilities
 - `DEVELOPMENT_CHECKLIST.md` — project-wide implementation tracker
+- `docs/roadmap/V2_FEATURES.md` — planned V2 product expansion
 
-## Status and scope
+## Product roadmap
 
-This is the first working foundation, not the complete IDE. Visual form design, advanced language intelligence, debugger controls, database tooling, plugins, and distribution packages remain future milestones. See [DEVELOPMENT_CHECKLIST.md](DEVELOPMENT_CHECKLIST.md) and [ROADMAP.md](ROADMAP.md).
+V1 focuses on a reliable, native Pascal IDE and installable Linux package. V2 expands language intelligence, visual application design, publishing, performance tools, package management, collaboration, and optional AI. See [ROADMAP.md](ROADMAP.md) and [V2 feature plan](docs/roadmap/V2_FEATURES.md).
 
 ## License
 
