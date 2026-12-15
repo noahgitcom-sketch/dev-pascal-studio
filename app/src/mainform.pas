@@ -29,6 +29,8 @@ type
     procedure SaveFile(Sender: TObject);
     procedure SaveFileAs(Sender: TObject);
     procedure OpenWorkspace(Sender: TObject);
+    procedure RefreshWorkspace(Sender: TObject);
+    procedure ExitApp(Sender: TObject);
     procedure RefreshExplorer;
     procedure ExplorerDblClick(Sender: TObject);
     procedure EditorChanged(Sender: TObject);
@@ -227,12 +229,12 @@ begin
   AddMenuItem(FileMenu, '&Save', @SaveFile);
   AddMenuItem(FileMenu, 'Save &As...', @SaveFileAs);
   AddMenuItem(FileMenu, 'Open &Workspace...', @OpenWorkspace);
-  AddMenuItem(FileMenu, 'E&xit', @Close);
+  AddMenuItem(FileMenu, 'E&xit', @ExitApp);
 
   ProjectMenu := TMenuItem.Create(Self);
   ProjectMenu.Caption := '&Project';
   MainMenuBar.Items.Add(ProjectMenu);
-  AddMenuItem(ProjectMenu, 'Refresh Explorer', @OpenWorkspace);
+  AddMenuItem(ProjectMenu, 'Refresh Explorer', @RefreshWorkspace);
 
   BuildMenu := TMenuItem.Create(Self);
   BuildMenu.Caption := '&Build';
@@ -349,6 +351,16 @@ begin
   finally
     D.Free;
   end;
+end;
+
+procedure TMainForm.RefreshWorkspace(Sender: TObject);
+begin
+  RefreshExplorer;
+end;
+
+procedure TMainForm.ExitApp(Sender: TObject);
+begin
+  Close;
 end;
 
 procedure TMainForm.OpenWorkspace(Sender: TObject);
@@ -517,7 +529,7 @@ begin
       if ExecuteCommand(FCompilerPath, Args, OutputText, ExitCode) then
       begin
         if OutputText <> '' then
-          FOutput.Lines.AddStrings(Explode(OutputText, LineEnding));
+          FOutput.Lines.Text := FOutput.Lines.Text + OutputText;
         AppendOutput('----------------------------------------');
         if ExitCode = 0 then
         begin
