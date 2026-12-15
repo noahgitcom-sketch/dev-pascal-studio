@@ -24,8 +24,12 @@
       </Unit1>
     </Units>
     <RequiredPackages Count="2">
-      <Item1 PackageName="LCL"/>
-      <Item2 PackageName="SynEdit"/>
+      <Item1>
+        <PackageName Value="LCL"/>
+      </Item1>
+      <Item2>
+        <PackageName Value="SynEdit"/>
+      </Item2>
     </RequiredPackages>
   </ProjectOptions>
   <CompilerOptions>
