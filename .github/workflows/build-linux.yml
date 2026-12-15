@@ -1,0 +1,31 @@
+name: Linux native build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - '.github/workflows/build-linux.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Free Pascal and Lazarus
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fp-compiler lazarus lcl-utils
+      - name: Build Lazarus project
+        run: lazbuild --ws=gtk2 app/devpascalstudio.lpi
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-pascal-studio-linux-x86_64
+          path: app/devpascalstudio
+          if-no-files-found: error
