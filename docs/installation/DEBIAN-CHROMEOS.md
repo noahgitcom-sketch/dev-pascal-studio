@@ -2,6 +2,22 @@
 
 DEV PASCAL Studio is a native Linux desktop application. On Chromebooks, it runs inside the ChromeOS Linux development environment (Crostini), not as an Android APK or native ChromeOS ARC application.
 
+## 0. Install Git and Make
+
+On a fresh Crostini container, install the basic tools if they are not already present:
+
+```bash
+sudo apt update
+sudo apt install -y git make
+```
+
+Clone the repository if you have not already:
+
+```bash
+git clone https://github.com/noahgitcom-sketch/dev-pascal-studio.git
+cd dev-pascal-studio
+```
+
 ## 1. Install development prerequisites
 
 From the repository root, run:
