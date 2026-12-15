@@ -2,6 +2,7 @@
 *.o
 *.ppu
 *.compiled
+*.build
 *.or
 *.rst
 *.rsj
