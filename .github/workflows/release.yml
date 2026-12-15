@@ -4,7 +4,6 @@ on:
   push:
     tags:
       - 'v*'
-  workflow_dispatch:
 
 permissions:
   contents: write
@@ -16,6 +15,15 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+
+      - name: Verify tag matches VERSION
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          PROJECT_VERSION="$(tr -d '[:space:]' < VERSION)"
+          test "$TAG_VERSION" = "$PROJECT_VERSION" || {
+            echo "Tag v$PROJECT_VERSION is required; found $GITHUB_REF_NAME." >&2
+            exit 1
+          }
 
       - name: Install build dependencies
         run: |
