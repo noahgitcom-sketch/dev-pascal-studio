@@ -6,12 +6,13 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ComCtrls, StdCtrls,
-  ExtCtrls, Menus, Process, Buttons;
+  ExtCtrls, Menus, Process, Buttons, SynEdit, SynHighlighterPas;
 
 type
   TMainForm = class(TForm)
   private
-    FEditor: TMemo;
+    FEditor: TSynEdit;
+    FPascalHighlighter: TSynFreePascalSyn;
     FOutput: TMemo;
     FExplorer: TTreeView;
     FStatus: TStatusBar;
@@ -159,13 +160,17 @@ begin
     Font.Style := [fsBold];
   end;
 
-  FEditor := TMemo.Create(Self);
+  FPascalHighlighter := TSynFreePascalSyn.Create(Self);
+
+  FEditor := TSynEdit.Create(Self);
   FEditor.Parent := EditorPanel;
   FEditor.Align := alClient;
   FEditor.ScrollBars := ssBoth;
   FEditor.WordWrap := False;
-  FEditor.Font.Name := 'Monospace';
+  FEditor.Font.Name := 'DejaVu Sans Mono';
   FEditor.Font.Size := 11;
+  FEditor.Gutter.ShowLineNumbers := True;
+  FEditor.Highlighter := FPascalHighlighter;
   FEditor.Lines.Text := 'program HelloPascal;' + LineEnding +
     '' + LineEnding +
     'begin' + LineEnding +
