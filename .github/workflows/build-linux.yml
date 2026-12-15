@@ -6,26 +6,48 @@ on:
     branches: [main]
     paths:
       - 'app/**'
+      - 'packaging/**'
+      - 'scripts/**'
+      - 'Makefile'
+      - 'VERSION'
       - '.github/workflows/build-linux.yml'
   pull_request:
     branches: [main]
     paths:
       - 'app/**'
+      - 'packaging/**'
+      - 'scripts/**'
+      - 'Makefile'
+      - 'VERSION'
+      - '.github/workflows/build-linux.yml'
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Free Pascal and Lazarus
+
+      - name: Install Free Pascal, Lazarus, and GTK2 LCL
         run: |
           sudo apt-get update
-          sudo apt-get install -y fp-compiler lazarus lcl-utils
-      - name: Build Lazarus project
-        run: lazbuild --ws=gtk2 app/devpascalstudio.lpi
-      - name: Upload executable
+          sudo apt-get install -y fp-compiler lazarus lcl-utils lcl-gtk2
+
+      - name: Build native application
+        run: bash scripts/build-linux.sh
+
+      - name: Build Debian package
+        run: bash scripts/package-deb.sh
+
+      - name: Upload Linux executable
         uses: actions/upload-artifact@v4
         with:
           name: dev-pascal-studio-linux-x86_64
           path: app/devpascalstudio
+          if-no-files-found: error
+
+      - name: Upload Debian installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-pascal-studio-deb-amd64
+          path: dist/*.deb
           if-no-files-found: error
