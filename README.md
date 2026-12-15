@@ -62,7 +62,7 @@ make package-deb
 The package is written to `dist/`. Install the generated package with:
 
 ```bash
-sudo apt install ./dist/dev-pascal-studio_0.1.0_amd64.deb
+sudo apt install ./dist/dev-pascal-studio_0.1.0_$(dpkg --print-architecture).deb
 ```
 
 The filename varies with the current application version and CPU architecture. The package currently targets GTK2-based Linux desktops and is not yet a certified release.
