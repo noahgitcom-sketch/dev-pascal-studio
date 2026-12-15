@@ -602,7 +602,7 @@ begin
     if ExecuteCommand(FLastExecutable, Args, OutputText, ExitCode) then
     begin
       if OutputText <> '' then
-        FOutput.Lines.AddStrings(Explode(OutputText, LineEnding));
+        FOutput.Lines.Text := FOutput.Lines.Text + OutputText;
       AppendOutput('----------------------------------------');
       AppendOutput('Program exit code: ' + IntToStr(ExitCode));
       FStatus.SimpleText := 'Program finished';
